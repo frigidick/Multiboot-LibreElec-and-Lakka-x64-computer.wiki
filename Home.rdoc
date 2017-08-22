@@ -1,9 +1,9 @@
 MultiBoot Lakka and LibreElec in UEFI boot system
 
 First you will need 3 Operating systems:
-1. Ubuntu
-2. Lakka
-3. LibreElec
+ Ubuntu
+ Lakka
+ LibreElec
 
 1. First burn Ubuntu to a USB drive and install Ubuntu as your first OS.
 
@@ -36,15 +36,15 @@ Note:  when partitioning these take into account how much you will be storing on
 6. first this I like to fix before adding the other two operating systems is Grub.  If you noticed, you probably did not see it when you rebooted.  That is because if Grub only detects a single OS it will automatically boot into that.  So open a terminal and do the following:
 		
 		
-		sudo nano /etc/default/grub
+  sudo nano /etc/default/grub
 
 this is one of the settings docs for Grub.  You are looking for 
 		
-		GRUB_HIDDEN_TIMEOUT=0
+  GRUB_HIDDEN_TIMEOUT=0
 
 comment that out by adding # in front of it
 
-		# GRUB_HIDDEN_TIMEOUT=0
+  # GRUB_HIDDEN_TIMEOUT=0
 
 I also change the following though it is optional
 		
