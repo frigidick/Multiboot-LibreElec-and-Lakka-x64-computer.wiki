@@ -3,7 +3,7 @@ MultiBoot Lakka and LibreElec in UEFI boot system
 First you will need 3 Operating systems:
 1. Ubuntu
 2. Lakka
-3. OpenElec
+3. LibreElec
 
 1. First burn Ubuntu to a USB drive and install Ubuntu as your first OS.
 
