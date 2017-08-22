@@ -166,7 +166,7 @@ menuentry "Lakka" {
     set root=(hd0,gpt4)
     linux /KERNEL boot=/dev/sda4 disk=/dev/sda6 debugging
  }
-menuentry "LibreELEC" {
+ menuentry "LibreELEC" {
     set root=(hd0,gpt5)
     linux /KERNEL boot=/dev/sda5 disk=/dev/sda7 quiet
  }
