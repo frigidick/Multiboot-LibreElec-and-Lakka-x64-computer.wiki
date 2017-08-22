@@ -1,0 +1,217 @@
+MultiBoot Lakka and LibreElec in UEFI boot system
+
+First you will need 3 Operating systems:
+1. Ubuntu
+2. Lakka
+3. OpenElec
+
+1. First burn Ubuntu to a USB drive and install Ubuntu as your first OS.
+
+2. Boot to the Live USB again not the Ubuntu you just installed
+
+3. Open Gparted and you will see the following:
+
+	A. leave the first partition alone, this is the EFI system partition used for boot
+	
+	B. the next partition that already exists is an EXT4 partition that will take up most of your HDD 	this we will be resizing.
+
+	C. Linux Swap partition, we dont need to mess with this one either
+
+4. right click the ext4 partition and choose resize.  Shrink this down so there is just enough for your Ubuntu you installed.  I used 64Gb so I can use that as a desktop if I wanted. When you resize this you will now see an unused portion of your HDD
+
+5. Partition this into 2 EXT partitions for EACH additional OS we are installing. All should be EXT4 file system, and name them so you can tell them apart.  I used System2 and Storage2 for one set and System3 and Storage3 for the next.  I believe you could call them Lakka or LibreElec.  Then go ahead and Apply the changes.  This will take some time to complete.  Once complete take note of the Partition designation. Mine were the following:
+
+/dev/sda1 EFI system partitions
+/dev/sda2 System Ubuntu (this is the one that existed, but we shrank)
+/dev/sda4 System2 (we will use this one for Lakka)
+/dev/sda5 System3 (we will use this one for LibreElec)
+/dev/sda6 Storage2 (Lakka)
+/dev/sda7 Storage3 (LibreElec)
+
+Once you are partitioned to your liking reboot into your installed Ubuntu.  You dont need the USB anymore.
+
+Note:  when partitioning these take into account how much you will be storing on each storage one.  ie.  movies, TV, or ROMS etc.
+
+
+6. first this I like to fix before adding the other two operating systems is Grub.  If you noticed, you probably did not see it when you rebooted.  That is because if Grub only detects a single OS it will automatically boot into that.  So open a terminal and do the following:
+		
+		
+		sudo nano /etc/default/grub
+
+this is one of the settings docs for Grub.  You are looking for 
+		
+		GRUB_HIDDEN_TIMEOUT=0
+
+comment that out by adding # in front of it
+
+		# GRUB_HIDDEN_TIMEOUT=0
+
+I also change the following though it is optional
+		
+		GRUB_HIDDEN_TIMEOUT_QUIET=true
+
+to
+
+		GRUB_HIDDEN_TIMEOUT_QUIET=false
+
+that makes it so Grub shows a timer at the bottom when it boots so you can see how long you have to make your decision before it boots to whatever we will set at the default OS later.
+
+To save hit
+
+	CTRL+X
+
+	Y
+	
+	Enter
+
+then we need to make grub see these changes you use this command to do that
+
+	sudo update-grub
+
+now reboot and you should see Grub come up before Ubuntu boots.
+
+
+
+7. next is to install the additional Operating systems.  I used windows to burn the images for each to a USB drive, stick that USB drive in your system your building and mount it to /media.  In terminal do the following:
+
+find where your USB disk is:
+
+	sudo fdisk -l
+
+mine was /dev/sdb1 so I mount that with:
+
+	sudo mount /dev/sdb1 /media
+next we mount the partition for your first OS: This is where you are going to use partitions you created in step 5 so reference that
+
+	sudo mount /dev/sda4 /mnt
+
+and copy two files
+
+	cp /media/SYSTEM /mnt
+	cp /media/KERNEL /mnt
+
+thats all you need.  You just installed the OS
+
+unmount the USB and the partition so you dont copy things on top of each other when you do the next one
+
+	sudo umount /media
+	sudo umount /mnt
+
+Then repeat that for the second OS making sure to mount the correct system partition for your second OS.
+
+
+8.  Okay we have a three Operating systems on here, but we cant get to them yet.  There is a bit of information we need to gather from Grub in order to set this up.  So (BE SURE NO USBS ARE STILL PLUGGED IN) reboot again, BUT this time while in the Grub menu before we boot into Ubuntu press ‘c’.  This will put you into the Grub command line
+with a prompt that looks like
+ 
+	grub>
+
+type the following then press ‘tab’ 
+
+	set root=(	
+
+one of two things will happen
+		1. you’ll see a list of drives (hd0, hd1, hd2, etc)
+		2. it will auto fill the only drive you have and youll see the following
+			set root=(hd0
+
+if 1 then we need to figure out which HDD has your partitions.  Do do that type a comma after hd0 so:
+
+	set root=(hd0, 
+
+then hit ‘tab’ again if you see your partitions listed, woohoo, you found it. If not then try hd1, then hd2, until you do find thee
+
+If 2 (or once you find the paritions) then just type the comma and ‘tab’
+
+	set root=(hd0,
+and you will see a list of partitions  The information you need here is the following:
+
+	Partition hd0,gpt1
+
+	Partition hd0,gpt2 
+
+	etc
+
+and in the information you will see the labels you gave your paritions in the beginning.  So for me I needed
+
+
+	Partition hd0,gpt4 (System2)
+	Partition hd0,gpt5 (System3)
+
+type exit and reboot into Ubuntu once again
+
+
+Open a terminal again, then:
+
+	 sudo nano /etc/grub.d/40_custom
+
+this is the grub setting where we tell it where to look for your other OS
+
+The file will contain the following:
+
+#!/bin/sh
+ exec tail -n +3 $0
+ # This file provides an easy way to add custom menu entries.  Simply type the
+ # menu entries you want to add after this comment.  Be careful not to change
+ # the 'exec tail' line above.
+ #
+
+Add this starting on the next line (all the information we have collected comes into play here):
+
+ 
+menuentry "Lakka" {
+    set root=(hd0,gpt4)
+    linux /KERNEL boot=/dev/sda4 disk=/dev/sda6 quiet
+ }
+ menuentry "Lakka debugging" {
+    set root=(hd0,gpt4)
+    linux /KERNEL boot=/dev/sda4 disk=/dev/sda6 debugging
+ }
+menuentry "LibreELEC" {
+    set root=(hd0,gpt5)
+    linux /KERNEL boot=/dev/sda5 disk=/dev/sda7 quiet
+ }
+ menuentry "LibreELEC debugging" {
+    set root=(hd0,gpt5)
+    linux /KERNEL boot=/dev/sda5 disk=/dev/sda7 debugging
+ }
+
+
+then save:
+
+	CTRL+X
+	Y
+	Enter
+
+then update grub again
+
+	sudo update-grub
+
+then reboot
+
+You should now see all three options in Grub and be able to choose them
+
+
+If you want Grub to automatically choose one of the options other than Ubuntu if you dont select one in 10 seconds:
+
+	sudo nano /etc/default/grub
+
+change the following line:
+
+	GRUB_DEFAULT=0
+
+the ‘0’ references the list in grub when your booting 0 is the first option 1 is the second option.  So count down the what you want to autoboot to, starting at 0 and put that number there.  Mine is
+
+	
+	GRUB_DEFAULT=6
+
+but they will be different for you probably.
+
+Then save again
+
+	CTRL+X
+	Y
+	Enter
+
+then update Grub again:
+
+	sudo update-grub
