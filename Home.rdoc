@@ -179,13 +179,13 @@ menuentry "Lakka" {
 
 then save:
 
-	CTRL+X
-	Y
-	Enter
+ CTRL+X
+ Y
+ Enter
 
 then update grub again
 
-	sudo update-grub
+  sudo update-grub
 
 then reboot
 
@@ -194,25 +194,25 @@ You should now see all three options in Grub and be able to choose them
 
 If you want Grub to automatically choose one of the options other than Ubuntu if you dont select one in 10 seconds:
 
-	sudo nano /etc/default/grub
+  sudo nano /etc/default/grub
 
 change the following line:
 
-	GRUB_DEFAULT=0
+  GRUB_DEFAULT=0
 
 the ‘0’ references the list in grub when your booting 0 is the first option 1 is the second option.  So count down the what you want to autoboot to, starting at 0 and put that number there.  Mine is
 
 	
-	GRUB_DEFAULT=6
+  GRUB_DEFAULT=6
 
 but they will be different for you probably.
 
 Then save again
 
-	CTRL+X
-	Y
-	Enter
+  CTRL+X
+  Y
+  Enter
 
 then update Grub again:
 
-	sudo update-grub
+  sudo update-grub
